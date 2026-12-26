@@ -4,7 +4,7 @@
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/EditorPauseLayer.hpp>
 #include <Geode/ui/GeodeUI.hpp>
-#include <fstream>
+#include <sstream>
 #include <set>
 
 using namespace geode::prelude;
@@ -98,7 +98,7 @@ class $modify(PlayLayer) {
         }
         s_next = 0;
         s_cheated = false;
-        std::ifstream file(macroPath(level));
+        std::istringstream file(file::readString(macroPath(level)).unwrapOr(""));
         Input in;
         while (file >> in.frame >> in.down >> in.button >> in.p1) s_macro.push_back(in);
         return PlayLayer::init(level, dontCreateObjects);
@@ -126,9 +126,11 @@ class $modify(PlayLayer) {
     }
     void levelComplete() {
         if (botMode() == "Record") {
-            std::ofstream file(macroPath(m_level));
+            std::ostringstream file;
             for (auto& i : s_macro)
                 file << i.frame << ' ' << i.down << ' ' << i.button << ' ' << i.p1 << '\n';
+            if (file::writeString(macroPath(m_level), file.str()).isErr())
+                log::warn("Could not save the macro");
         }
         bool old = m_isTestMode;
         if (s_cheated || noclip()) m_isTestMode = true;
