@@ -87,6 +87,28 @@ class $modify(GJBaseGameLayer) {
 };
 
 class $modify(PlayLayer) {
+    struct Fields { CCLabelBMFont* hint = nullptr; };
+
+    // Click indicator: shrinks toward the moment of the next recorded press or release
+    void postUpdate(float dt) {
+        PlayLayer::postUpdate(dt);
+        auto hint = m_fields->hint;
+        if (!hint) return;
+        hint->setVisible(false);
+        if (!helperOn()) return;
+        s_cheated = true;
+        auto now = m_gameState.m_currentProgress;
+        for (auto const& m : s_macro) {
+            if (m.frame < now) continue;
+            unsigned left = m.frame - now;
+            if (left > 120) break;
+            hint->setString(m.down ? "CLICK" : "RELEASE");
+            hint->setScale(0.5f + left / 120.f);
+            hint->setColor(left < 12 ? ccColor3B{ 0, 255, 0 } : ccColor3B{ 255, 255, 255 });
+            hint->setVisible(true);
+            break;
+        }
+    }
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         s_macro.clear();
         s_pending.clear();
@@ -101,7 +123,13 @@ class $modify(PlayLayer) {
         std::istringstream file(file::readString(macroPath(level)).unwrapOr(""));
         Input in;
         while (file >> in.frame >> in.down >> in.button >> in.p1) s_macro.push_back(in);
-        return PlayLayer::init(level, dontCreateObjects);
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
+        auto size = CCDirector::get()->getWinSize();
+        m_fields->hint = CCLabelBMFont::create("CLICK", "bigFont.fnt");
+        m_fields->hint->setPosition({ size.width / 2, size.height * 0.75f });
+        m_fields->hint->setVisible(false);
+        this->addChild(m_fields->hint, 1000);
+        return true;
     }
     void resetLevel() {
         PlayLayer::resetLevel();
