@@ -1,0 +1,56 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091"
+  },
+  "id": "yourname.decobot",
+  "name": "DecoBot Menu",
+  "version": "v1.1.0",
+  "developer": "yourname",
+  "description": "Noclip, macro bot and auto deco.",
+  "settings": {
+    "noclip": {
+      "type": "bool",
+      "name": "Noclip",
+      "default": false
+    },
+    "bot": {
+      "type": "string",
+      "name": "Bot mode",
+      "default": "Off",
+      "one-of": [
+        "Off",
+        "Record",
+        "Play"
+      ]
+    },
+    "glow-id": {
+      "type": "int",
+      "name": "Auto deco object ID",
+      "default": 503,
+      "min": 1,
+      "max": 5000
+    },
+    "clicker-helper": {
+      "type": "bool",
+      "name": "Clicker helper",
+      "default": false
+    },
+    "helper-window": {
+      "type": "int",
+      "name": "Helper window (steps, 240 = 1 sec)",
+      "default": 12,
+      "min": 1,
+      "max": 60
+    },
+    "fps": {
+      "type": "int",
+      "name": "FPS bypass (0 = off)",
+      "default": 0,
+      "min": 0,
+      "max": 1000
+    }
+  }
+}
